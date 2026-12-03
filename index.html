@@ -187,7 +187,7 @@ sup.ref a:hover{text-decoration:underline}
     </section>
 
     <section class="view" id="v-contents" hidden>
-      <p class="wip"><b>Proposed outline.</b> A first structure for discussion. Nothing is written yet.</p>
+      <p class="wip"><b>Proposed outline.</b> A first structure for discussion. Chapters marked &ldquo;Passages drafted&rdquo; have written pieces; the rest are outlined.</p>
       <h2 class="t">Contents</h2>
       <p>Five parts, fifteen chapters. The first part picks up where book one ended. Then the book looks at the top (politics), the bottom (daily life) and the violence in between, and ends by asking whether this is now permanent.</p>
       <div class="front">
@@ -279,7 +279,7 @@ const PARTS=[
  ]}
 ];
 let k=0;
-document.getElementById('parts').innerHTML=PARTS.map(p=>`<div class="part" id="${p.id}"><p class="n">${p.n}</p><h3>${p.name}</h3><p>${p.d}</p>${p.ch.map(c=>{k++;return `<div class="ch"><div class="num">${k}</div><div><h4>${c[0]}${k===6?'<span class="st d">Passage drafted</span>':'<span class="st">Outlined</span>'}</h4><p>${c[1]}${k===6?' <a href="#ch6">Read the draft passage</a>.':''}</p><ul>${c[2].map(s=>`<li>${s}</li>`).join('')}</ul></div></div>`}).join('')}</div>`).join('');
+document.getElementById('parts').innerHTML=PARTS.map(p=>`<div class="part" id="${p.id}"><p class="n">${p.n}</p><h3>${p.name}</h3><p>${p.d}</p>${p.ch.map(c=>{k++;return `<div class="ch"><div class="num">${k}</div><div><h4>${c[0]}${document.getElementById('v-ch'+k)?'<span class="st d">Passages drafted</span>':'<span class="st">Outlined</span>'}</h4><p>${c[1]}${document.getElementById('v-ch'+k)?` <a href="#ch${k}">Read the draft passages</a>.`:''}</p><ul>${c[2].map(s=>`<li>${s}</li>`).join('')}</ul></div></div>`}).join('')}</div>`).join('');
 
 const CH=JSON.parse(document.getElementById('chron-data').textContent);
 const TITLES={1:'All of them home',2:'Taking the temperature',3:'Westminster',4:'The new politics',5:'Town halls and police stations',6:'In the dock',7:'At work',8:'At the hospital',9:'At school and on campus',10:'Out and about',11:'Fire',12:'Blood',13:'Behind the guards',14:'Is there a cure?',15:'A letter to my daughters'};
@@ -297,7 +297,7 @@ function renderChron(){
   let html='',last=null;
   rows.forEach(r=>{
     if(r.y!==last){html+=`<h3 class="yh">${r.y}${r.y<2026?' <span class="sans" style="font-size:14px;color:var(--muted)">background</span>':''}</h3>`;last=r.y}
-    const chs=r.c.map(c=>`<a href="#contents">Ch ${c}: ${esc(TITLES[c]||'')}</a>`).join('');
+    const chs=r.c.map(c=>`<a href="#${document.getElementById('v-ch'+c)?'ch'+c:'contents'}">Ch ${c}: ${esc(TITLES[c]||'')}</a>`).join('');
     const src=r.l.length?r.l.map(u=>`<a href="${esc(u)}" rel="noopener">${esc(host(u))}</a>`).join(''):(r.n?`<span>Source: ${esc(r.n)}</span>`:'<span>Source to be added</span>');
     const st=r.s==='unconfirmed'?'<span class="tag u">Unconfirmed</span>':r.s==='scheduled'?'<span class="tag">Scheduled</span>':'';
     html+=`<div class="ev" id="${esc(r.id)}"><div class="dt">${esc(r.d)}</div><p class="tx">${esc(r.e)}</p><div class="mt"><span class="tag">${esc(r.t)}</span>${st}${chs}${src}</div></div>`;
@@ -307,7 +307,7 @@ function renderChron(){
 yb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fy=b.dataset.y;[...yb.children].forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));renderChron()});
 ts.addEventListener('change',()=>{ft=ts.value;renderChron()});
 renderChron();
-const views=['home','contents','preface','ch6','chronicle'];
+const views=[...document.querySelectorAll('section.view')].map(s=>s.id.slice(2));
 const navLinks=[...document.querySelectorAll('nav a')];
 function show(name,part){
   if(!views.includes(name))name='home';
